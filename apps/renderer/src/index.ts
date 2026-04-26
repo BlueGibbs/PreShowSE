@@ -13,7 +13,7 @@ const engine = new CanvasEngine(width, height, output, preview);
 engine.start();
 
 const server = buildServer(engine);
-const port = Number(process.env.PORT) || 8080;
+const port = Number(process.env.PORT) || 8088;
 
 server.listen({ port, host: '0.0.0.0' }, (err, address) => {
   if (err) {

@@ -17,7 +17,7 @@ export class OutputManager {
       '-framerate', `${this.fps}`,
       '-i', '-',
       // Output to a local window using sdl for verification
-      '-f', 'sdl',
+      '-f', 'null',
       'Preshow Output'
     ];
 

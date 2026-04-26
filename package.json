@@ -7,7 +7,9 @@
     "packages/*"
   ],
   "scripts": {
-    "test": "jest"
+    "test": "jest",
+    "dev:renderer": "npm run dev -w apps/renderer",
+    "dev:controller": "npm run start -w apps/controller"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",

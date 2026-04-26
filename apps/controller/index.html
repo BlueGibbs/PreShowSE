@@ -6,7 +6,7 @@
 <body>
     <h1>Preshow Controller</h1>
     <div>
-        <input type="text" id="url" value="http://localhost:8080" />
+        <input type="text" id="url" value="http://localhost:8088" />
         <button id="check">Check Status</button>
     </div>
     <div id="status">Unknown</div>
@@ -16,7 +16,7 @@
     <h2>Instance Management</h2>
     <div>
         <input type="text" id="instance-name" placeholder="Instance Name (e.g. Foyer)" />
-        <input type="text" id="instance-url" placeholder="http://localhost:8080" />
+        <input type="text" id="instance-url" placeholder="http://localhost:8088" />
         <button id="add-instance">Add Instance</button>
     </div>
     <ul id="instance-list"></ul>
@@ -40,8 +40,8 @@
 
     <script>
         const { ipcRenderer } = require('electron');
-        const { updateColor, addOverlay, clearOverlays } = require('./src/control');
-        const { Orchestrator } = require('./src/orchestrator');
+        const { updateColor, addOverlay, clearOverlays } = require('./dist/control');
+        const { Orchestrator } = require('./dist/orchestrator');
 
         const orchestrator = new Orchestrator();
 
