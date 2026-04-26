@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Preshow Controller</title>
+</head>
+<body>
+    <h1>Preshow Controller</h1>
+    <div>
+        <input type="text" id="url" value="http://localhost:8080" />
+        <button id="check">Check Status</button>
+    </div>
+    <div id="status">Unknown</div>
+
+    <hr/>
+
+    <h2>Instance Management</h2>
+    <div>
+        <input type="text" id="instance-name" placeholder="Instance Name (e.g. Foyer)" />
+        <input type="text" id="instance-url" placeholder="http://localhost:8080" />
+        <button id="add-instance">Add Instance</button>
+    </div>
+    <ul id="instance-list"></ul>
+
+    <hr/>
+
+    <h2>Media Control</h2>
+    <div>
+        <button class="color-btn" data-color="#ff0000">Red</button>
+        <button class="color-btn" data-color="#00ff00">Green</button>
+        <button class="color-btn" data-color="#0000ff">Blue</button>
+        <button class="color-btn" data-color="#000000">Black</button>
+    </div>
+
+    <h2>Overlay Control</h2>
+    <div>
+        <input type="text" id="overlay-text" placeholder="Enter text..." />
+        <button id="add-overlay">Add Text Overlay</button>
+        <button id="clear-overlays">Clear Overlays</button>
+    </div>
+
+    <script>
+        const { ipcRenderer } = require('electron');
+        const { updateColor, addOverlay, clearOverlays } = require('./src/control');
+        const { Orchestrator } = require('./src/orchestrator');
+
+        const orchestrator = new Orchestrator();
+
+        const checkBtn = document.getElementById('check');
+        const urlInput = document.getElementById('url');
+        const statusDiv = document.getElementById('status');
+        const instanceList = document.getElementById('instance-list');
+
+        function renderInstances() {
+            instanceList.innerHTML = '';
+            orchestrator.getInstances().forEach(instance => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <strong>${instance.name}</strong> (${instance.url}) - 
+                    <span style="color: ${instance.status === 'Connected' ? 'green' : 'red'}">${instance.status}</span>
+                    <button onclick="selectInstance('${instance.url}')">Select</button>
+                    <button onclick="refreshInstance('${instance.id}')">Refresh</button>
+                `;
+                instanceList.appendChild(li);
+            });
+        }
+
+        window.selectInstance = (url) => {
+            urlInput.value = url;
+            statusDiv.innerText = 'Instance Selected: ' + url;
+        };
+
+        window.refreshInstance = async (id) => {
+            await orchestrator.refreshStatus(id);
+            renderInstances();
+        };
+
+        document.getElementById('add-instance').onclick = () => {
+            const nameInput = document.getElementById('instance-name');
+            const urlIn = document.getElementById('instance-url');
+            orchestrator.addInstance(nameInput.value, urlIn.value);
+            renderInstances();
+            nameInput.value = '';
+            urlIn.value = '';
+        };
+
+        checkBtn.onclick = async () => {
+            statusDiv.innerText = 'Checking...';
+            const isHealthy = await ipcRenderer.invoke('check-health', urlInput.value);
+            statusDiv.innerText = isHealthy ? 'Connected' : 'Disconnected';
+            statusDiv.style.color = isHealthy ? 'green' : 'red';
+        };
+
+        // Media Controls
+        document.querySelectorAll('.color-btn').forEach(btn => {
+            btn.onclick = async () => {
+                const color = btn.getAttribute('data-color');
+                await updateColor(urlInput.value, color);
+            };
+        });
+
+        // Overlay Controls
+        document.getElementById('add-overlay').onclick = async () => {
+            const textInput = document.getElementById('overlay-text');
+            await addOverlay(urlInput.value, textInput.value);
+            textInput.value = '';
+        };
+
+        document.getElementById('clear-overlays').onclick = async () => {
+            await clearOverlays(urlInput.value);
+        };
+    </script>
+</body>
+</html>

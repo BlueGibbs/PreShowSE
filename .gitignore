@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.log
+.env
+tasks/
+SPEC.md
+old-plan.md
